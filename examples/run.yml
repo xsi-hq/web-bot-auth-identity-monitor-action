@@ -1,0 +1,19 @@
+name: Run Web Bot Auth Monitor
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: result
+        uses: xsi-hq/web-bot-auth-identity-monitor-action@v1
+        with:
+          apify-token: ${{ secrets.APIFY_TOKEN }}
+          domains: |
+            cloudflare.com
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-bot-auth
+          path: web-bot-auth

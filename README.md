@@ -1,0 +1,66 @@
+# Web Bot Auth Monitor (Apify)
+
+GitHub Action that runs the public Apify Actor [xsi/web-bot-auth-identity-monitor](https://apify.com/xsi/web-bot-auth-identity-monitor) and writes the dataset rows to results.json.
+
+The Actor is paid per event on Apify and is billed to the Apify account whose token you provide. No Base USDC wallet is needed.
+
+## Usage
+
+~~~yaml
+name: Run Web Bot Auth Monitor
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: result
+        uses: xsi-hq/web-bot-auth-identity-monitor-action@v1
+        with:
+          apify-token: ${{ secrets.APIFY_TOKEN }}
+          domains: |
+            cloudflare.com
+          max-charge-usd: '0.50'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-bot-auth
+          path: web-bot-auth
+~~~
+
+Store your Apify API token as a repository secret named APIFY_TOKEN (Settings, Secrets and variables, Actions). You can create a free Apify account and copy the token from Apify Console, Settings, API & Integrations.
+
+## Inputs
+
+| Input | Required | Default | Description |
+|---|---|---|---|
+| apify-token | yes |  | Apify API token of the account that runs and pays for the Actor (pay per event on Apify). |
+| domains | no |  | Public agent domains or HTTPS URLs, one per line, max 100. Optional if domain is set. |
+| domain | no |  | Single public agent domain or HTTPS URL, alternative to domains. |
+| output-dir | no | web-bot-auth | Directory where results.json is written. |
+| max-charge-usd | no | 1 | Maximum amount in USD the Actor run may charge to the Apify account, at least 0.01. Sent as maxTotalChargeUsd. |
+| timeout-seconds | no | 600 | Maximum time to wait for the Actor run, from 30 to 3600 seconds. |
+
+## Outputs
+
+| Output | Description |
+|---|---|
+| row-count | Number of dataset rows written to results.json. |
+| error-count | Number of dataset rows that carry an error. |
+| results-json | Path of results.json. |
+| output-dir | Directory containing the result files. |
+
+## Price
+
+Pricing is set by the Actor on Apify and can change: see the [pricing page](https://apify.com/xsi/web-bot-auth-identity-monitor/pricing). On the FREE plan, read from the public Apify API on 2026-12-25, one checked agent domain costs $0.03. max-charge-usd caps what one run can charge.
+
+## Links
+
+- Actor on the Apify Store: https://apify.com/xsi/web-bot-auth-identity-monitor
+- Apify MCP tool for AI agents: https://mcp.apify.com?tools=xsi/web-bot-auth-identity-monitor
+- XSI-Ai: https://xsi-ai.com
+
+## License
+
+MIT
